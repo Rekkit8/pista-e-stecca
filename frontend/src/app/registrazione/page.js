@@ -1,9 +1,11 @@
 "use client";
+// Pagina di registrazione con invio dei dati e conferma via email.
 import Link from "next/link";
 import { useState } from "react";
 import { api, erroriCampo, messaggi } from "@/lib/api";
 import Messaggi from "@/components/Messaggi";
 
+// Gestisce il modulo di creazione account e la richiesta di conferma.
 export default function Registrazione() {
   const [v, setV] = useState({ nome: "", email: "", password: "", password2: "" });
   const [errori, setErrori] = useState({});

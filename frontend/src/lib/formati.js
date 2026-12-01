@@ -1,9 +1,12 @@
+// Funzioni condivise per formattare prezzi, date e stati degli ordini.
 export const euro = (v) =>
   Number(v).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 
+// Formatta una data per l’interfaccia italiana.
 export const data = (v) =>
   v ? new Date(v).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "";
 
+// Formatta data e ora per l’interfaccia.
 export const dataOra = (v) =>
   v ? new Date(v).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 

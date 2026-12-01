@@ -1,3 +1,4 @@
+// Mostra le tappe della navigazione o del percorso di un ordine.
 import { data } from "@/lib/formati";
 
 // Barra di avanzamento dell'ordine: pagato → in preparazione → spedito → consegnato

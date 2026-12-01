@@ -1,4 +1,5 @@
 "use client";
+// Pannello gestore per ordini, account clienti, giacenze e riordini.
 import { useCallback, useEffect, useState } from "react";
 import { api, messaggi } from "@/lib/api";
 import { data, dataOra, euro } from "@/lib/formati";
@@ -9,6 +10,7 @@ import Stato from "@/components/Stato";
 const STATI_ORDINE = ["da_pagare", "pagato", "in_preparazione", "spedito", "consegnato", "annullato"];
 const ETICHETTE = { da_pagare: "In attesa di pagamento", pagato: "Pagato", in_preparazione: "In preparazione", spedito: "Spedito", consegnato: "Consegnato", annullato: "Annullato" };
 
+// Coordina caricamento e azioni dell’area gestore.
 function Gestione() {
   const [scheda, setScheda] = useState("ordini");
   const [prodotti, setProdotti] = useState(null); const [ordini, setOrdini] = useState(null); const [utenti, setUtenti] = useState(null);
@@ -95,4 +97,5 @@ function Gestione() {
     </section>}
   </>;
 }
+// Applica il controllo di ruolo gestore alla pagina di gestione.
 export default function PaginaGestione() { return <Solo ruolo="gestore"><Gestione /></Solo>; }

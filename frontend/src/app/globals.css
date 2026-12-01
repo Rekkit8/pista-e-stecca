@@ -1,3 +1,5 @@
+/* Stili globali del negozio: colori, tipografia, componenti e adattamento agli schermi. */
+// Stili globali, componenti, stati, temi chiaro/scuro e adattamento mobile.
 :root {
   --inchiostro: #0f1b2d;
   --fondo-forte: #0f1b2d;

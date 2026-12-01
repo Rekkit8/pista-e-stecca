@@ -1,4 +1,5 @@
 #!/bin/bash
+# Avvia in locale il server Django e il server di sviluppo Next.js insieme.
 set -u
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"

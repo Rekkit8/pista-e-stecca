@@ -1,4 +1,5 @@
 "use client";
+// Pagina di accesso: invia email e password e mostra la sessione dell’utente.
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,6 +7,7 @@ import { messaggi } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import Messaggi from "@/components/Messaggi";
 
+// Gestisce il modulo di accesso e i relativi errori.
 function Accesso() {
   const { accedi } = useAuth();
   const router = useRouter();
@@ -50,6 +52,7 @@ function Accesso() {
   );
 }
 
+// Esporta la pagina di accesso.
 export default function PaginaAccedi() {
   return <Suspense fallback={<p className="vuoto">Caricamento…</p>}><Accesso /></Suspense>;
 }

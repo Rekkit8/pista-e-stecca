@@ -1,4 +1,5 @@
 "use client";
+// Pagina checkout: raccoglie consegna e pagamento e invia l’ordine al backend.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -8,11 +9,13 @@ import { useAuth } from "@/components/AuthProvider";
 import Solo from "@/components/Solo";
 import Messaggi from "@/components/Messaggi";
 
+// Rende un campo del checkout con etichetta e validazione.
 function Campo({ id, etichetta, errori, suggerimento, ...resto }) {
   return <div className="campo"><label htmlFor={id}>{etichetta}</label><input id={id} name={id} aria-invalid={!!errori[id]} {...resto} />
     {errori[id] && <p className="errore-campo">{errori[id]}</p>}{suggerimento && <p className="suggerimento">{suggerimento}</p>}</div>;
 }
 
+// Individua il circuito della carta dalle cifre già digitate.
 function circuito(numero) {
   const n = numero.replace(/\D/g, "");
   if (n.startsWith("4")) return "Visa";
@@ -22,6 +25,7 @@ function circuito(numero) {
   return n.length >= 4 ? "Circuito non riconosciuto" : "";
 }
 
+// Gestisce indirizzo, metodo di pagamento e invio dell’ordine.
 function Checkout() {
   const { utente, carrello, ricaricaCarrello } = useAuth();
   const router = useRouter();
@@ -118,5 +122,7 @@ function Checkout() {
     <aside className="pannello riepilogo"><h2>Il tuo ordine</h2><dl>{carrello.elementi.map((r) => <FragmentoRiga key={r.id} nome={`${r.quantita} × ${r.prodotto.nome}`} importo={euro(r.subtotale)} />)}<dt>Spedizione</dt><dd>{Number(carrello.spese_spedizione) === 0 ? "Gratis" : euro(carrello.spese_spedizione)}</dd></dl><dl><dt className="totale">Totale</dt><dd className="totale">{euro(carrello.totale)}</dd></dl><Link href="/carrello">Modifica il carrello</Link></aside>
   </div></>;
 }
+// Rende una coppia voce/importo nel riepilogo checkout.
 function FragmentoRiga({ nome, importo }) { return <><dt>{nome}</dt><dd>{importo}</dd></>; }
+// Limita il checkout agli utenti autenticati.
 export default function PaginaCheckout() { return <Solo><Checkout /></Solo>; }

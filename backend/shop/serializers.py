@@ -1,3 +1,4 @@
+# Valida e converte i dati scambiati tra API, database e frontend.
 import re
 from decimal import Decimal
 
@@ -47,12 +48,14 @@ class ProdottoSerializer(serializers.ModelSerializer):
                   "codice_prodotto", "fonte_url", "foto_url", "caratteristiche", "nota_disciplina",
                   "immagine_url", "disponibile"]
 
+    # Restituisce l’indirizzo da cui il frontend può caricare l’immagine.
     def get_immagine_url(self, obj):
         if obj.foto_url:
             return obj.foto_url
         ha = getattr(obj, "con_immagine", None)
         return url_immagine(obj, bool(obj.immagine) if ha is None else ha)
 
+    # Calcola se il prodotto può essere aggiunto al carrello.
     def get_disponibile(self, obj):
         return obj.giacenza > 0
 
@@ -82,6 +85,7 @@ class EventoOrdineSerializer(serializers.Serializer):
 PERCORSO = [Ordine.Stato.PAGATO, Ordine.Stato.IN_PREPARAZIONE, Ordine.Stato.SPEDITO, Ordine.Stato.CONSEGNATO]
 
 
+# Prepara i dati dell’ordine e il percorso di avanzamento per il cliente.
 class OrdineSerializer(serializers.ModelSerializer):
     numero = serializers.CharField(read_only=True)
     stato_label = serializers.CharField(source="get_stato_display", read_only=True)
@@ -111,12 +115,14 @@ class OrdineSerializer(serializers.ModelSerializer):
                 for s in PERCORSO]
 
 
+# Aggiunge al dettaglio dell’ordine i dati utili al gestore.
 class OrdineGestioneSerializer(OrdineSerializer):
     cliente = serializers.SerializerMethodField()
 
     class Meta(OrdineSerializer.Meta):
         fields = OrdineSerializer.Meta.fields + ["cliente"]
 
+    # Restituisce nome ed email del cliente associato all’ordine.
     def get_cliente(self, ordine):
         return {"id": ordine.utente_id, "nome": ordine.utente.first_name, "email": ordine.utente.email}
 
@@ -130,6 +136,7 @@ class QuantitaSerializer(serializers.Serializer):
     quantita = serializers.IntegerField(min_value=1, max_value=99)
 
 
+# Controlla i dati di spedizione e i campi del metodo di pagamento scelto.
 class CheckoutSerializer(serializers.Serializer):
     metodo_pagamento = serializers.ChoiceField(choices=[("carta", "Carta"), ("contrassegno", "Pagamento alla consegna"), ("bonifico", "Bonifico bancario")], default="carta")
     nome = serializers.CharField(max_length=100)
@@ -145,6 +152,7 @@ class CheckoutSerializer(serializers.Serializer):
     carta_anno = serializers.IntegerField(write_only=True, required=False)
     carta_cvv = serializers.CharField(max_length=4, write_only=True, required=False, allow_blank=True)
 
+    # Controlla i dati ricevuti prima di consentire il salvataggio.
     def validate(self, dati):
         if dati["metodo_pagamento"] == "carta":
             dati["carta_numero"] = re.sub(r"[\s-]", "", dati.get("carta_numero", ""))
@@ -177,17 +185,20 @@ class UtenteGestioneSerializer(serializers.Serializer):
     registrato_il = serializers.DateTimeField(source="date_joined", read_only=True)
 
 
+# Valida i dati e crea un account cliente per il gestore.
 class CreaUtenteGestioneSerializer(serializers.Serializer):
     nome = serializers.CharField(max_length=100)
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
+    # Normalizza l’email e impedisce la creazione di duplicati.
     def validate_email(self, valore):
         valore = valore.strip().lower()
         if User.objects.filter(email__iexact=valore).exists():
             raise serializers.ValidationError("Esiste già un account con questa email.")
         return valore
 
+    # Controlla i dati ricevuti prima di consentire il salvataggio.
     def validate(self, dati):
         utente = User(email=dati["email"], first_name=dati["nome"].strip())
         try:
@@ -196,6 +207,7 @@ class CreaUtenteGestioneSerializer(serializers.Serializer):
             raise serializers.ValidationError({"password": list(errore.messages)}) from errore
         return dati
 
+    # Crea e salva l’oggetto usando i dati già validati.
     def create(self, dati):
         return User.objects.create_user(
             email=dati["email"], password=dati["password"],
@@ -229,10 +241,12 @@ class ProdottoGestioneSerializer(serializers.ModelSerializer):
                   "nota_disciplina", "immagine", "rimuovi_immagine", "immagine_url"]
         read_only_fields = ["slug"]
 
+    # Restituisce l’indirizzo da cui il frontend può caricare l’immagine.
     def get_immagine_url(self, obj):
         ha = getattr(obj, "con_immagine", None)
         return url_immagine(obj, bool(obj.immagine) if ha is None else ha)
 
+    # Limita dimensione e formati ammessi per l’immagine caricata.
     def validate_immagine(self, file):
         from django.conf import settings
         if file is None:
@@ -245,6 +259,7 @@ class ProdottoGestioneSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("L'immagine deve essere un file JPG, PNG o WebP.")
         return dati, tipo                       # (byte, tipo) pronti per il database
 
+    # Trasforma il file ricevuto nei byte da salvare nel campo immagine.
     def _applica_immagine(self, dati):
         nuova = dati.pop("immagine", None)
         rimuovi = dati.pop("rimuovi_immagine", False)
@@ -254,11 +269,13 @@ class ProdottoGestioneSerializer(serializers.ModelSerializer):
             dati["immagine"], dati["immagine_tipo"] = None, ""
         return dati
 
+    # Crea e salva l’oggetto usando i dati già validati.
     def create(self, dati):
         dati = self._applica_immagine(dati)
         dati["slug"] = slug_unico(Prodotto, dati["nome"])
         return super().create(dati)
 
+    # Aggiorna un record esistente con i dati convalidati.
     def update(self, istanza, dati):
         dati = self._applica_immagine(dati)
         immagine_cambiata = "immagine" in dati

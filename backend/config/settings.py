@@ -1,5 +1,6 @@
 """Impostazioni del progetto. I valori che cambiano da un computer all'altro
 (password, database, email) si leggono dal file .env."""
+# Raccoglie configurazioni, sicurezza, database, email e applicazioni del progetto.
 import os
 import sys
 from decimal import Decimal
@@ -17,6 +18,7 @@ os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 TESTING = "test" in sys.argv
 
 
+# Converte un valore testuale di configurazione in un booleano.
 def env_bool(nome, default=False):
     valore = os.environ.get(nome)
     if valore is None:

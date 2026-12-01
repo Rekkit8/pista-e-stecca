@@ -1,3 +1,4 @@
+# Aggiunge marche e campi descrittivi e tecnici ai prodotti.
 from django.db import migrations, models
 import django.db.models.deletion
 

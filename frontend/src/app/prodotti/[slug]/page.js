@@ -1,4 +1,5 @@
 "use client";
+// Mostra la scheda completa di un singolo prodotto.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import { AggiungiAlCarrello, Immagine } from "@/components/Prodotto";
 import Messaggi from "@/components/Messaggi";
 import LogoMarca from "@/components/LogoMarca";
 
+// Carica e mostra i dati di un singolo prodotto.
 export default function DettaglioProdotto() {
   const { slug } = useParams();
   const [prodotto, setProdotto] = useState(null);

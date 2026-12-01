@@ -1,3 +1,4 @@
+# Implementa le richieste API per autenticazione, registrazione e gestione sessioni.
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.password_validation import validate_password
@@ -29,29 +30,35 @@ def utente_da_uid(uid):
         return None
 
 
+# Fornisce al browser il cookie CSRF richiesto dalle operazioni che modificano dati.
 class CsrfView(APIView):
     """Imposta il cookie csrftoken: il frontend lo rimanda nell'intestazione X-CSRFToken."""
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     @method_decorator(ensure_csrf_cookie)
     def get(self, request):
         return Response({"ok": True})
 
 
+# Restituisce i dati dell’utente che ha effettuato l’accesso.
 class MeView(APIView):
     """Chi sono? Sempre 200: 'utente' è null se non sei collegato."""
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request):
         if request.user.is_authenticated:
             return Response({"utente": UtenteSerializer(request.user).data})
         return Response({"utente": None})
 
 
+# Crea un account non attivo e avvia l’invio della conferma email.
 class RegistrazioneView(APIView):
     authentication_classes = []
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "registrazione"
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = RegistrazioneSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -62,9 +69,11 @@ class RegistrazioneView(APIView):
                         status=status.HTTP_201_CREATED)
 
 
+# Convalida il token ricevuto via email e attiva l’account.
 class ConfermaView(APIView):
     authentication_classes = []
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = TokenLinkSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -76,11 +85,13 @@ class ConfermaView(APIView):
         return Response({"detail": "Account attivato: ora puoi accedere."})
 
 
+# Verifica le credenziali e apre la sessione dell’utente.
 class LoginView(APIView):
     authentication_classes = []
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "login"
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -103,19 +114,23 @@ class LoginView(APIView):
         return Response({"utente": UtenteSerializer(utente).data})
 
 
+# Chiude la sessione autenticata.
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         logout(request)
         return Response({"ok": True})
 
 
+# Richiede il link per reimpostare la password.
 class RecuperoPasswordView(APIView):
     authentication_classes = []
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "recupero"
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = RecuperoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -129,9 +144,11 @@ class RecuperoPasswordView(APIView):
                          "link_sviluppo": link_di_sviluppo(inviata, link) if utente else None})
 
 
+# Convalida il token di recupero e salva la nuova password.
 class ReimpostaPasswordView(APIView):
     authentication_classes = []
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = ReimpostaSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

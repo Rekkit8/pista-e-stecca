@@ -1,3 +1,4 @@
+# Definisce le tabelle e le relazioni di catalogo, carrello, ordini e riordini.
 import secrets
 from datetime import timedelta
 from decimal import Decimal
@@ -10,6 +11,7 @@ from django.db.models import BooleanField, ExpressionWrapper, F, Q
 from django.utils import timezone
 
 
+# Rappresenta una categoria del catalogo.
 class Categoria(models.Model):
     nome = models.CharField(max_length=60, unique=True)
     slug = models.SlugField(unique=True)
@@ -18,10 +20,12 @@ class Categoria(models.Model):
         verbose_name_plural = "categorie"
         ordering = ["nome"]
 
+    # Restituisce una descrizione leggibile dell’oggetto.
     def __str__(self):
         return self.nome
 
 
+# Rappresenta una marca e i suoi dati descrittivi.
 class Marca(models.Model):
     nome = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(unique=True)
@@ -35,10 +39,12 @@ class Marca(models.Model):
     class Meta:
         ordering = ["ordine", "nome"]
 
+    # Restituisce una descrizione leggibile dell’oggetto.
     def __str__(self):
         return self.nome
 
 
+# Fornisce query riutilizzabili per leggere il catalogo senza caricare subito i BLOB.
 class ProdottoQuerySet(models.QuerySet):
     def per_catalogo(self):
         """Elenco leggero: NON carica il file dell'immagine (BLOB), aggiunge solo
@@ -47,6 +53,7 @@ class ProdottoQuerySet(models.QuerySet):
             con_immagine=ExpressionWrapper(Q(immagine__isnull=False), output_field=BooleanField()))
 
 
+# Rappresenta un articolo, con prezzo, giacenza, categoria, marca e immagine.
 class Prodotto(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="prodotti")
     marca = models.ForeignKey(Marca, on_delete=models.PROTECT, related_name="prodotti", null=True, blank=True)
@@ -73,10 +80,12 @@ class Prodotto(models.Model):
         verbose_name_plural = "prodotti"
         ordering = ["nome"]
 
+    # Restituisce una descrizione leggibile dell’oggetto.
     def __str__(self):
         return self.nome
 
 
+# Collega un prodotto al carrello di un utente e ne memorizza la quantità.
 class ElementoCarrello(models.Model):
     utente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="carrello")
     prodotto = models.ForeignKey(Prodotto, on_delete=models.CASCADE)
@@ -88,6 +97,7 @@ class ElementoCarrello(models.Model):
         ordering = ["aggiunto_il"]
 
 
+# Rappresenta un ordine e coordina stati, totale, pagamento e aggiornamento scorte.
 class Ordine(models.Model):
     class Stato(models.TextChoices):
         DA_PAGARE = "da_pagare", "In attesa di pagamento"
@@ -135,10 +145,12 @@ class Ordine(models.Model):
         verbose_name_plural = "ordini"
         ordering = ["-creato_il"]
 
+    # Metodo numero: completa la gestione di ordine.
     @property
     def numero(self):
         return f"PS-{self.pk:06d}"
 
+    # Restituisce una descrizione leggibile dell’oggetto.
     def __str__(self):
         return self.numero
 
@@ -187,6 +199,7 @@ class Ordine(models.Model):
             EventoOrdine.objects.create(ordine=self, stato=nuovo, nota=nota)
 
 
+# Conserva una riga acquistata e il prezzo valido al momento dell’ordine.
 class ElementoOrdine(models.Model):
     """Una riga dell'ordine. Nome e prezzo sono copiati al momento dell'acquisto:
     se il prodotto cambia prezzo o viene eliminato, l'ordine resta com'era."""
@@ -196,11 +209,13 @@ class ElementoOrdine(models.Model):
     prezzo_unitario = models.DecimalField(max_digits=8, decimal_places=2)
     quantita = models.PositiveIntegerField()
 
+    # Metodo subtotale: completa la gestione di elementoordine.
     @property
     def subtotale(self):
         return self.prezzo_unitario * self.quantita
 
 
+# Registra ogni passaggio di stato nella cronologia dell’ordine.
 class EventoOrdine(models.Model):
     """Cronologia dell'ordine: ogni cambio di stato lascia una riga."""
     ordine = models.ForeignKey(Ordine, on_delete=models.CASCADE, related_name="eventi")
@@ -212,6 +227,7 @@ class EventoOrdine(models.Model):
         ordering = ["creato_il", "id"]
 
 
+# Rappresenta una richiesta di rifornimento del magazzino.
 class Riordino(models.Model):
     class Stato(models.TextChoices):
         IN_ATTESA = "in_attesa", "Da ricevere"
@@ -228,5 +244,6 @@ class Riordino(models.Model):
     class Meta:
         ordering = ["stato", "-creato_il"]
 
+    # Restituisce una descrizione leggibile dell’oggetto.
     def __str__(self):
         return f"Riordino {self.prodotto.nome} × {self.quantita} ({self.get_stato_display()})"

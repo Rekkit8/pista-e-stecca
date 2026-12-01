@@ -1,3 +1,4 @@
+// Configura Next.js e il proxy che inoltra le richieste API a Django.
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Django vuole l'indirizzo CON la barra finale (/api/prodotti/): Next non deve toglierla

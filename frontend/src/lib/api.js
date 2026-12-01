@@ -1,3 +1,4 @@
+// Centralizza richieste HTTP, cookie CSRF e traduzione degli errori API.
 // Tutte le chiamate al backend Django passano da qui.
 
 export class ErroreApi extends Error {
@@ -8,6 +9,7 @@ export class ErroreApi extends Error {
   }
 }
 
+// Legge il cookie CSRF necessario alle richieste che modificano dati.
 function leggiCookie(nome) {
   const m = document.cookie.match(new RegExp("(?:^|; )" + nome + "=([^;]*)"));
   return m ? decodeURIComponent(m[1]) : null;
@@ -18,6 +20,7 @@ function leggiCookie(nome) {
  * api("auth/login/", { metodo: "POST", corpo: {...} })  -> POST con JSON
  * api("gestione/prodotti/", { metodo: "POST", form })   -> POST con FormData (file)
  */
+// Centralizza chiamate API, invio JSON/FormData e gestione della risposta.
 export async function api(percorso, { metodo = "GET", corpo, form } = {}) {
   const opzioni = { method: metodo, credentials: "same-origin", headers: {} };
 
@@ -54,6 +57,7 @@ export async function api(percorso, { metodo = "GET", corpo, form } = {}) {
 }
 
 /** Tutti gli errori come elenco di frasi da mostrare all'utente. */
+// Trasforma errori API in messaggi da mostrare nel sito.
 export function messaggi(errore) {
   const d = errore?.dati;
   if (!d) return [errore?.message || "Errore imprevisto."];
@@ -69,6 +73,7 @@ export function messaggi(errore) {
 }
 
 /** Errori per campo: { cap: "Il CAP è di 5 cifre." } */
+// Converte errori di validazione in una mappa campo-messaggio.
 export function erroriCampo(errore) {
   const d = errore?.dati;
   const risultato = {};

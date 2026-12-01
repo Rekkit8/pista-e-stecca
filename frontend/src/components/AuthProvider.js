@@ -1,4 +1,5 @@
 "use client";
+// Condivide stato e operazioni di accesso tra i componenti React.
 // Tiene in memoria, per tutto il sito, chi è collegato e cosa c'è nel carrello.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -6,6 +7,7 @@ import { api } from "@/lib/api";
 const Contesto = createContext(null);
 export const useAuth = () => useContext(Contesto);
 
+// Carica sessione e rende disponibili login e logout ai componenti.
 export default function AuthProvider({ children }) {
   const [utente, setUtente] = useState(null);
   const [caricato, setCaricato] = useState(false);

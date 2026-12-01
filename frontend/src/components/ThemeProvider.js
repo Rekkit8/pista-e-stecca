@@ -1,9 +1,11 @@
 "use client";
+// Gestisce il tema chiaro/scuro e conserva la preferenza nel browser.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const Tema = createContext(null);
 export const useTema = () => useContext(Tema);
 
+// Ripristina e aggiorna il tema salvato nel browser.
 export default function ThemeProvider({ children }) {
   const [tema, setTema] = useState("chiaro");
   useEffect(() => {

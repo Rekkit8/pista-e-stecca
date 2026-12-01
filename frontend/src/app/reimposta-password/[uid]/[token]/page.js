@@ -1,10 +1,12 @@
 "use client";
+// Pagina che convalida il token e salva la nuova password.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { api, erroriCampo, messaggi } from "@/lib/api";
 import Messaggi from "@/components/Messaggi";
 
+// Invia e conferma la nuova password.
 export default function ReimpostaPassword() {
   const { uid, token } = useParams();
   const [password, setPassword] = useState("");

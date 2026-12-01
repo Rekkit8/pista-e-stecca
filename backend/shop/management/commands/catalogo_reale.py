@@ -1,4 +1,5 @@
 """Carica un catalogo dimostrativo basato su articoli reali e fonti pubbliche dei marchi."""
+# Definisce marche e prodotti demo e li carica nel database tramite un comando Django.
 import secrets
 import json
 import re
@@ -170,6 +171,7 @@ if EXTRA_FILE.exists():
                          riga.get("nota_disciplina", "Hockey su pista")))
 
 
+# Funzione di supporto  righe.
 def _righe(testo, massimo=22):
     parole, righe, corrente = testo.split(), [], ""
     for parola in parole:
@@ -181,6 +183,7 @@ def _righe(testo, massimo=22):
     return (righe + [corrente])[:2]
 
 
+# Funzione di supporto segnaposto svg.
 def segnaposto_svg(nome, categoria, colore):
     righe = "".join(f'<text x="28" y="{200 + i * 36}" font-family="Arial" font-size="28" font-weight="700" fill="#fff">{escape(r.upper())}</text>'
                     for i, r in enumerate(_righe(nome)))
@@ -188,12 +191,15 @@ def segnaposto_svg(nome, categoria, colore):
             f'<text x="28" y="38" font-family="Arial" font-size="14" fill="#dbe8f6">{escape(categoria.upper())}</text>{righe}</svg>').encode()
 
 
+# Implementa il comando Django che prepara il catalogo dimostrativo.
 class Command(BaseCommand):
     help = "Carica marche e prodotti reali per il catalogo dimostrativo."
 
+    # Metodo add_arguments: completa la gestione di command.
     def add_arguments(self, parser):
         parser.add_argument("--password", help="Password per gli account demo; se manca ne viene generata una")
 
+    # Esegue il comando Django e aggiorna i dati dimostrativi nel database.
     @transaction.atomic
     def handle(self, *args, **opzioni):
         categorie = {}
@@ -241,6 +247,7 @@ class Command(BaseCommand):
             self._ordini_demo(cliente)
             self.stdout.write("Creati 2 ordini demo per il cliente.")
 
+    # Crea ordini di esempio e la relativa cronologia.
     def _ordini_demo(self, cliente):
         ora = timezone.now()
         prodotti = {p.slug: p for p in Prodotto.objects.defer("immagine")}
@@ -273,6 +280,7 @@ class Command(BaseCommand):
                 consegnato_il=iniziato + timedelta(days=3) if finale == Ordine.Stato.CONSEGNATO else None)
             EventoOrdine.objects.filter(ordine=ordine, stato=Ordine.Stato.PAGATO).update(creato_il=iniziato)
 
+    # Evita di inserire più volte prodotti già presenti.
     def _prodotti_senza_duplicati(self):
         parole_generiche = {"hockey", "pista", "rink", "roller", "stick", "sticks", "stecca", "stecche",
                             "pattino", "pattini", "skate", "skates", "boot", "boots", "guanti", "glove",

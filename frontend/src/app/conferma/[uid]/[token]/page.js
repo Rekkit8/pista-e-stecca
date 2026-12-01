@@ -1,4 +1,5 @@
 "use client";
+// Pagina raggiunta dal link email per confermare e attivare un account.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";

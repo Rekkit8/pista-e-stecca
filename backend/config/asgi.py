@@ -1,3 +1,4 @@
+# Espone l’applicazione Django ai server compatibili con ASGI.
 import os
 
 from django.core.asgi import get_asgi_application

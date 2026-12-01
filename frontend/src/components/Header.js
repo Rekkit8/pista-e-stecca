@@ -1,9 +1,11 @@
 "use client";
+// Mostra logo, navigazione, tema, account e collegamento al carrello.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 import { useTema } from "./ThemeProvider";
 
+// Mostra il logo testuale e grafico del sito.
 export function Logo() {
   return (
     <span className="logo">
@@ -17,6 +19,7 @@ export function Logo() {
   );
 }
 
+// Mostra navigazione, account, tema e carrello.
 export default function Header() {
   const { utente, carrello, esci } = useAuth();
   const { tema, cambiaTema } = useTema();

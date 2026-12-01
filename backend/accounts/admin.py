@@ -1,3 +1,4 @@
+# Configura come utenti e account si gestiscono nell’amministrazione Django.
 from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -18,6 +19,7 @@ class UtenteChangeForm(UserChangeForm):
         fields = "__all__"
 
 
+# Configura la schermata Django Admin per gli account.
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     form = UtenteChangeForm

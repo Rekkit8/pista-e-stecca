@@ -1,9 +1,11 @@
 "use client";
+// Mostra l’elenco delle marche presenti nel catalogo.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import LogoMarca from "@/components/LogoMarca";
 
+// Carica e mostra l’elenco delle marche.
 export default function Marche() {
   const [marche, setMarche] = useState([]);
   useEffect(() => { api("marche/").then(setMarche).catch(() => setMarche([])); }, []);

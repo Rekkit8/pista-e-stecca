@@ -1,4 +1,5 @@
 "use client";
+// Mostra il catalogo con ricerca, filtri, ordinamento e paginazione.
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,6 +7,7 @@ import { api, messaggi } from "@/lib/api";
 import SchedaProdotto from "@/components/Prodotto";
 import Messaggi from "@/components/Messaggi";
 
+// Gestisce ricerca, filtri, ordinamento e paginazione dei prodotti.
 function Catalogo() {
   const router = useRouter();
   const parametri = useSearchParams();
@@ -98,6 +100,7 @@ function Catalogo() {
   );
 }
 
+// Esporta la pagina del catalogo prodotti.
 export default function PaginaCatalogo() {
   // useSearchParams richiede Suspense nella build di Next.js
   return <Suspense fallback={<p className="vuoto">Caricamento…</p>}><Catalogo /></Suspense>;

@@ -1,3 +1,4 @@
+// Layout condiviso da tutte le pagine e metadati generali del sito.
 import "./globals.css";
 import AuthProvider from "@/components/AuthProvider";
 import Header from "@/components/Header";
@@ -9,6 +10,7 @@ export const metadata = {
   description: "Pattini, stecche, palline e protezioni per l'hockey su pista.",
 };
 
+// Applica struttura comune, header, footer e tema a tutte le pagine.
 export default function RootLayout({ children }) {
   return (
     <html lang="it">

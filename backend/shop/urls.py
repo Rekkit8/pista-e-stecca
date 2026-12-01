@@ -1,3 +1,4 @@
+# Mappa gli indirizzi API del negozio alle viste che li gestiscono.
 from django.urls import path
 
 from . import views

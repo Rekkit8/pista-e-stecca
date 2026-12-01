@@ -1,3 +1,4 @@
+# Mappa gli indirizzi API di autenticazione alle rispettive viste.
 from django.urls import path
 
 from . import views

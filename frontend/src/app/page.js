@@ -1,4 +1,5 @@
 "use client";
+// Pagina iniziale del negozio con introduzione e accesso alle categorie.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -22,6 +23,7 @@ function Pista() {
   );
 }
 
+// Componente che costruisce la pagina iniziale del negozio.
 export default function Home() {
   const [categorie, setCategorie] = useState([]);
   const [marche, setMarche] = useState([]);

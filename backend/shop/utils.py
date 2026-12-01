@@ -1,3 +1,4 @@
+# Raccoglie funzioni condivise per immagini, spedizione e slug dei prodotti.
 from decimal import Decimal
 
 from django.conf import settings
@@ -23,6 +24,7 @@ def calcola_spedizione(subtotale):
     return settings.SPEDIZIONE_COSTO
 
 
+# Genera uno slug URL non duplicato per un oggetto.
 def slug_unico(modello, testo, escludi_pk=None):
     base = slugify(testo)[:120] or "prodotto"
     slug, n = base, 2

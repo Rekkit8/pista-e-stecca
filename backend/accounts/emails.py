@@ -1,4 +1,5 @@
 """Invio delle email HTML (conferma account, recupero password)."""
+# Prepara e invia email HTML per account, recupero password e ordini.
 import os
 import smtplib
 
@@ -14,11 +15,13 @@ from .tokens import conferma_token
 LOGO = os.path.join(os.path.dirname(__file__), "static", "accounts", "logo-email.png")
 
 
+# Estende il messaggio email per incorporare il logo del sito.
 class EmailConLogo(EmailMultiAlternatives):
     """Email testo + HTML in cui il logo viaggia DENTRO il messaggio (multipart/related) e l'HTML
     lo richiama con src="cid:logo". (Django 6 non permette più di farlo con mixed_subtype.)"""
     logo = None
 
+    # Metodo message: completa la gestione di emailconlogo.
     def message(self, *args, **kwargs):
         messaggio = super().message(*args, **kwargs)
         if self.logo:
@@ -53,6 +56,7 @@ def invia_email_azione(utente, oggetto, titolo, intro, pulsante, url, scadenza_m
         return False
 
 
+# Genera la coppia identificativo/token associata a un utente.
 def _coppia_uid_token(utente, generatore):
     return urlsafe_base64_encode(force_bytes(utente.pk)), generatore.make_token(utente)
 
@@ -74,6 +78,7 @@ def invia_conferma_account(utente):
     return inviata, link
 
 
+# Prepara e invia il link temporaneo per cambiare password.
 def invia_recupero_password(utente):
     uid, token = _coppia_uid_token(utente, default_token_generator)
     link = f"{settings.FRONTEND_URL}/reimposta-password/{uid}/{token}"

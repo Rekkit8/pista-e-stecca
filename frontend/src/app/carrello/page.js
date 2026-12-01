@@ -1,4 +1,5 @@
 "use client";
+// Pagina carrello: carica gli articoli, aggiorna le quantità e permette di rimuoverli.
 import Link from "next/link";
 import { useState } from "react";
 import { api, messaggi } from "@/lib/api";
@@ -8,6 +9,7 @@ import Solo from "@/components/Solo";
 import Messaggi from "@/components/Messaggi";
 import { Immagine } from "@/components/Prodotto";
 
+// Gestisce articoli e quantità del carrello.
 function Carrello() {
   const { carrello, setCarrello } = useAuth();
   const [errore, setErrore] = useState(null);
@@ -74,6 +76,7 @@ function Carrello() {
   );
 }
 
+// Pagina client del carrello.
 export default function PaginaCarrello() {
   return <Solo><Carrello /></Solo>;
 }

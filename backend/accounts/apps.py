@@ -1,3 +1,4 @@
+# Dichiara la configurazione dell’applicazione accounts.
 from django.apps import AppConfig
 
 

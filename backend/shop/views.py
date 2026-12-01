@@ -1,3 +1,4 @@
+# Implementa API per catalogo, carrello, checkout, ordini e pannello gestore.
 from datetime import timedelta
 from decimal import Decimal
 
@@ -36,10 +37,12 @@ def euro(valore):
     return f"{Decimal(valore).quantize(Decimal('0.01')):.2f}"
 
 
+# Permette le operazioni gestionali solo a utenti autenticati con ruolo gestore.
 class IsGestore(BasePermission):
     """Solo utenti collegati con ruolo gestore (is_staff). Il controllo è sul server."""
     message = "Questa sezione è riservata ai gestori."
 
+    # Autorizza o rifiuta la richiesta in base all’utente collegato.
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and request.user.is_staff)
 
@@ -49,6 +52,7 @@ class CategoriaListView(generics.ListAPIView):
     serializer_class = CategoriaSerializer
     pagination_class = None
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return (Categoria.objects.annotate(numero_prodotti=Count("prodotti", filter=Q(prodotti__attivo=True)))
                 .filter(numero_prodotti__gt=0))
@@ -58,6 +62,7 @@ class MarcaListView(generics.ListAPIView):
     serializer_class = MarcaSerializer
     pagination_class = None
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return Marca.objects.annotate(numero_prodotti=Count("prodotti", filter=Q(prodotti__attivo=True))).filter(numero_prodotti__gt=0)
 
@@ -75,6 +80,7 @@ class ProdottoListView(generics.ListAPIView):
 
     ORDINI = {"prezzo": "prezzo", "-prezzo": "-prezzo", "nome": "nome", "novita": "-creato_il"}
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         qs = Prodotto.objects.per_catalogo().filter(attivo=True).select_related("categoria", "marca")
         categoria = self.request.query_params.get("categoria")
@@ -94,6 +100,7 @@ class ProdottoDetailView(generics.RetrieveAPIView):
     serializer_class = ProdottoSerializer
     lookup_field = "slug"
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return Prodotto.objects.per_catalogo().filter(attivo=True).select_related("categoria", "marca")
 
@@ -102,6 +109,7 @@ class ImmagineProdottoView(APIView):
     """Restituisce l'immagine salvata nel database (colonna BLOB)."""
     authentication_classes = []
 
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request, pk):
         prodotto = Prodotto.objects.only("immagine", "immagine_tipo").filter(pk=pk).first()
         if prodotto is None or not prodotto.immagine:
@@ -136,6 +144,7 @@ def dati_carrello(utente):
 class CarrelloView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request):
         return Response(dati_carrello(request.user))
 
@@ -143,6 +152,7 @@ class CarrelloView(APIView):
 class CarrelloAggiungiView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = AggiungiAlCarrelloSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -170,10 +180,12 @@ class CarrelloAggiungiView(APIView):
 class CarrelloElementoView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Metodo _elemento: completa la gestione di carrelloelemento.
     def _elemento(self, request, pk):
         return get_object_or_404(ElementoCarrello.objects.select_related("prodotto").defer("prodotto__immagine"),
                                  pk=pk, utente=request.user)
 
+    # Aggiorna solo i campi indicati nella richiesta.
     def patch(self, request, pk):
         elemento = self._elemento(request, pk)
         serializer = QuantitaSerializer(data=request.data)
@@ -182,6 +194,7 @@ class CarrelloElementoView(APIView):
         elemento.save(update_fields=["quantita"])
         return Response(dati_carrello(request.user))
 
+    # Elimina il record se i vincoli del database lo permettono.
     def delete(self, request, pk):
         self._elemento(request, pk).delete()
         return Response(dati_carrello(request.user))
@@ -192,6 +205,7 @@ def ordini_con_dettagli():
     return Ordine.objects.select_related("utente").prefetch_related("elementi", "eventi")
 
 
+# Controlla il carrello e le scorte, crea l’ordine e simula il pagamento.
 class CheckoutView(APIView):
     """Acquisto: controlla il magazzino, simula il pagamento, crea l'ordine, svuota il carrello.
     Tutto in una transazione: o va a buon fine tutto o non cambia niente."""
@@ -199,6 +213,7 @@ class CheckoutView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "checkout"
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -263,6 +278,7 @@ class OrdineListView(generics.ListAPIView):
     serializer_class = OrdineSerializer
     pagination_class = None
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return ordini_con_dettagli().filter(utente=self.request.user)      # solo i MIEI ordini
 
@@ -271,6 +287,7 @@ class OrdineDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = OrdineSerializer
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return ordini_con_dettagli().filter(utente=self.request.user)      # l'ordine di un altro dà 404
 
@@ -282,36 +299,43 @@ class ProdottoGestioneListView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     pagination_class = None
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return Prodotto.objects.per_catalogo().select_related("categoria").order_by("nome")
 
 
+# Legge, modifica o elimina un prodotto tramite le API gestionali.
 class ProdottoGestioneDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsGestore]
     serializer_class = ProdottoGestioneSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         return Prodotto.objects.per_catalogo().select_related("categoria")
 
 
+# Restituisce gli ordini visibili al gestore, con filtro facoltativo per stato.
 class OrdineGestioneListView(generics.ListAPIView):
     """Tutti gli ordini, filtrabili con ?stato=spedito"""
     permission_classes = [IsGestore]
     serializer_class = OrdineGestioneSerializer
     pagination_class = None
 
+    # Restituisce i record visibili per questa richiesta, applicando i filtri previsti.
     def get_queryset(self):
         qs = ordini_con_dettagli()
         stato = self.request.query_params.get("stato")
         return qs.filter(stato=stato) if stato else qs
 
 
+# Aggiorna lo stato di un ordine dal pannello gestore.
 class OrdineStatoGestioneView(APIView):
     """Il gestore fa avanzare un ordine (preparazione, spedizione, consegna) e può indicare
     tracking e data di consegna prevista."""
     permission_classes = [IsGestore]
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request, pk):
         ordine = get_object_or_404(ordini_con_dettagli(), pk=pk)
         serializer = StatoOrdineSerializer(data=request.data)
@@ -333,9 +357,11 @@ class OrdineStatoGestioneView(APIView):
         return Response(risposta)
 
 
+# Calcola i riepiloghi mostrati nell’area gestore.
 class StatisticheGestioneView(APIView):
     permission_classes = [IsGestore]
 
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request):
         validi = Ordine.objects.exclude(stato=Ordine.Stato.ANNULLATO)
         per_stato = {s.value: 0 for s in Ordine.Stato}
@@ -350,14 +376,17 @@ class StatisticheGestioneView(APIView):
                          "sotto_scorta": sotto_scorta, "piu_venduti": piu_venduti})
 
 
+# Mostra le giacenze e registra richieste di riordino.
 class RiordinoGestioneListView(APIView):
     permission_classes = [IsGestore]
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request):
         prodotti = Prodotto.objects.filter(attivo=True).select_related("categoria", "marca").order_by("giacenza", "nome")
         riordini = Riordino.objects.select_related("prodotto").all()[:100]
         return Response({"prodotti": [{"id": p.pk, "nome": p.nome, "categoria": p.categoria.nome, "giacenza": p.giacenza} for p in prodotti],
                          "riordini": RiordinoSerializer(riordini, many=True).data})
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = CreaRiordinoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -366,8 +395,10 @@ class RiordinoGestioneListView(APIView):
         return Response(RiordinoSerializer(r).data, status=status.HTTP_201_CREATED)
 
 
+# Segna come ricevuto un riordino e incrementa le scorte.
 class RiordinoRicevutoView(APIView):
     permission_classes = [IsGestore]
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request, pk):
         with transaction.atomic():
             riordino = get_object_or_404(Riordino.objects.select_for_update().select_related("prodotto"), pk=pk)
@@ -380,19 +411,23 @@ class RiordinoRicevutoView(APIView):
         return Response(RiordinoSerializer(Riordino.objects.select_related("prodotto").get(pk=pk)).data)
 
 
+# Elenca, crea, attiva/disattiva ed elimina gli account clienti.
 class UtentiGestioneView(APIView):
     permission_classes = [IsGestore]
 
+    # Gestisce una richiesta di lettura e restituisce i dati consentiti.
     def get(self, request):
         utenti = User.objects.filter(is_staff=False, is_superuser=False).order_by("-date_joined", "email")
         return Response(UtenteGestioneSerializer(utenti, many=True).data)
 
+    # Gestisce l’invio di dati e l’operazione richiesta dal client.
     def post(self, request):
         serializer = CreaUtenteGestioneSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         utente = serializer.save()
         return Response(UtenteGestioneSerializer(utente).data, status=status.HTTP_201_CREATED)
 
+    # Aggiorna solo i campi indicati nella richiesta.
     def patch(self, request):
         serializer = StatoUtenteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -404,6 +439,7 @@ class UtentiGestioneView(APIView):
         utente.save(update_fields=["is_active"])
         return Response(UtenteGestioneSerializer(utente).data)
 
+    # Elimina il record se i vincoli del database lo permettono.
     def delete(self, request, utente_id):
         utente = get_object_or_404(User, pk=utente_id, is_staff=False, is_superuser=False)
         if utente.ordini.exists():

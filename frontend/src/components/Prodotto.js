@@ -1,4 +1,5 @@
 "use client";
+// Componenti riutilizzabili per immagini, acquisto e scheda prodotto.
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -6,6 +7,7 @@ import { api, messaggi } from "@/lib/api";
 import { euro } from "@/lib/formati";
 import { useAuth } from "./AuthProvider";
 
+// Mostra l’immagine del prodotto con un ripiego se manca.
 export function Immagine({ prodotto, className = "" }) {
   return prodotto.immagine_url
     // eslint-disable-next-line @next/next/no-img-element
@@ -13,6 +15,7 @@ export function Immagine({ prodotto, className = "" }) {
     : <div className={"senza-foto " + className}>Nessuna foto</div>;
 }
 
+// Aggiunge il prodotto al carrello e aggiorna lo stato dell’interfaccia.
 export function AggiungiAlCarrello({ prodotto, grande = false }) {
   const { utente, setCarrello } = useAuth();
   const router = useRouter();
@@ -42,6 +45,7 @@ export function AggiungiAlCarrello({ prodotto, grande = false }) {
   );
 }
 
+// Mostra i dati principali del prodotto in una scheda riutilizzabile.
 export default function SchedaProdotto({ prodotto }) {
   return (
     <article className="scheda">

@@ -1,3 +1,4 @@
+# Collega gli indirizzi principali alle applicazioni Django.
 from django.contrib import admin
 from django.urls import include, path
 

@@ -1,4 +1,5 @@
 "use client";
+// Mostra dettaglio, indirizzo, articoli e cronologia di un ordine del cliente.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import Stato from "@/components/Stato";
 import Percorso from "@/components/Percorso";
 import Messaggi from "@/components/Messaggi";
 
+// Carica e mostra i dati di dettaglio dell’ordine selezionato.
 function Dettaglio() {
   const { id } = useParams();
   const [ordine, setOrdine] = useState(null);
@@ -76,6 +78,7 @@ function Dettaglio() {
   );
 }
 
+// Esporta il dettaglio di un ordine.
 export default function PaginaOrdine() {
   return <Solo><Dettaglio /></Solo>;
 }

@@ -10,10 +10,12 @@ Carte di prova:
     5555 5555 5555 4444   Mastercard, pagamento riuscito
     4000 0000 0000 0002   pagamento RIFIUTATO (fondi insufficienti)
 """
+# Valida i dati di carta dimostrativi e determina il circuito senza eseguire addebiti.
 from dataclasses import dataclass
 from datetime import date
 
 
+# Raccoglie l’esito e i dati dimostrativi della simulazione di pagamento.
 @dataclass
 class EsitoPagamento:
     ok: bool
@@ -35,6 +37,7 @@ def luhn_valido(numero):
     return totale % 10 == 0
 
 
+# Riconosce il circuito della carta dalle cifre iniziali.
 def circuito_da_numero(numero):
     if numero.startswith("4"):
         return "Visa"
@@ -45,6 +48,7 @@ def circuito_da_numero(numero):
     return "Carta"
 
 
+# Porta l’anno di scadenza a un formato confrontabile.
 def normalizza_anno(anno):
     return 2000 + anno if anno < 100 else anno
 

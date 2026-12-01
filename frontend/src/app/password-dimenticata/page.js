@@ -1,8 +1,10 @@
 "use client";
+// Pagina che richiede via email il link per reimpostare la password.
 import { useState } from "react";
 import { api, messaggi } from "@/lib/api";
 import Messaggi from "@/components/Messaggi";
 
+// Invia la richiesta di recupero password.
 export default function PasswordDimenticata() {
   const [email, setEmail] = useState("");
   const [risposta, setRisposta] = useState(null);

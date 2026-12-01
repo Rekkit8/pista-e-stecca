@@ -1,3 +1,4 @@
+# Dichiara la configurazione dell’applicazione shop.
 from django.apps import AppConfig
 
 

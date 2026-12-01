@@ -1,4 +1,5 @@
 "use client";
+// Mostra una marca e il catalogo dei suoi prodotti.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -6,6 +7,7 @@ import { api } from "@/lib/api";
 import SchedaProdotto from "@/components/Prodotto";
 import LogoMarca from "@/components/LogoMarca";
 
+// Carica e mostra una marca e i relativi articoli.
 export default function DettaglioMarchio() {
   const { slug } = useParams();
   const [marca, setMarca] = useState(null);

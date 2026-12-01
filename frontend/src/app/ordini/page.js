@@ -1,4 +1,5 @@
 "use client";
+// Mostra gli ordini appartenenti all’utente autenticato.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, messaggi } from "@/lib/api";
@@ -7,6 +8,7 @@ import Solo from "@/components/Solo";
 import Stato from "@/components/Stato";
 import Messaggi from "@/components/Messaggi";
 
+// Carica e mostra gli ordini dell’utente.
 function Ordini() {
   const [ordini, setOrdini] = useState(null);
   const [errore, setErrore] = useState(null);
@@ -37,6 +39,7 @@ function Ordini() {
   );
 }
 
+// Esporta la pagina con gli ordini del cliente.
 export default function PaginaOrdini() {
   return <Solo><Ordini /></Solo>;
 }

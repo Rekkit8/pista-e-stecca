@@ -1,6 +1,8 @@
 "use client";
+// Sceglie e mostra il logo della marca in base al tema attivo.
 import { useTema } from "@/components/ThemeProvider";
 
+// Seleziona la versione del logo adatta al tema corrente.
 export default function LogoMarca({ slug, nome, className = "" }) {
   const { tema } = useTema();
   const variante = tema === "scuro" ? "white" : "black";

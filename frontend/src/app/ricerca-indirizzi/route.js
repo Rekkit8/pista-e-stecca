@@ -1,7 +1,9 @@
+// Endpoint Next.js che cerca indirizzi e restituisce suggerimenti per il checkout.
 import { NextResponse } from "next/server";
 
 const AREA_ITALIA = "6.6,35.4,18.6,47.2";
 
+// Cerca indirizzi simili e restituisce i risultati al checkout.
 export async function GET(request) {
   const q = (new URL(request.url).searchParams.get("q") || "").trim();
   if (q.length < 3) return NextResponse.json({ features: [] });
