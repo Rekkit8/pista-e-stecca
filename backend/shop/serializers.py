@@ -1,11 +1,16 @@
 import re
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import Categoria, Marca, Ordine, Prodotto, Riordino
 from .payments import errori_carta
 from .utils import slug_unico, tipo_immagine, url_immagine
+
+User = get_user_model()
 
 
 class CategoriaSerializer(serializers.ModelSerializer):
@@ -170,6 +175,32 @@ class UtenteGestioneSerializer(serializers.Serializer):
     nome = serializers.CharField(source="first_name", read_only=True)
     attivo = serializers.BooleanField(source="is_active", read_only=True)
     registrato_il = serializers.DateTimeField(source="date_joined", read_only=True)
+
+
+class CreaUtenteGestioneSerializer(serializers.Serializer):
+    nome = serializers.CharField(max_length=100)
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_email(self, valore):
+        valore = valore.strip().lower()
+        if User.objects.filter(email__iexact=valore).exists():
+            raise serializers.ValidationError("Esiste già un account con questa email.")
+        return valore
+
+    def validate(self, dati):
+        utente = User(email=dati["email"], first_name=dati["nome"].strip())
+        try:
+            validate_password(dati["password"], user=utente)
+        except DjangoValidationError as errore:
+            raise serializers.ValidationError({"password": list(errore.messages)}) from errore
+        return dati
+
+    def create(self, dati):
+        return User.objects.create_user(
+            email=dati["email"], password=dati["password"],
+            first_name=dati["nome"].strip(), is_active=True,
+        )
 
 
 class StatoUtenteSerializer(serializers.Serializer):

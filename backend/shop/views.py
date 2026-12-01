@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Count, F, Q, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -23,7 +24,8 @@ from .serializers import (AggiungiAlCarrelloSerializer, CategoriaSerializer, Che
                           MarcaSerializer, OrdineGestioneSerializer, OrdineSerializer, ProdottoGestioneSerializer,
                           ProdottoMiniSerializer, ProdottoSerializer, QuantitaSerializer,
                           StatoOrdineSerializer, RiordinoSerializer, CreaRiordinoSerializer)
-from .serializers import StatoUtenteSerializer, UtenteGestioneSerializer
+from .serializers import (CreaUtenteGestioneSerializer, StatoUtenteSerializer,
+                          UtenteGestioneSerializer)
 from .utils import calcola_spedizione
 
 User = get_user_model()
@@ -385,6 +387,12 @@ class UtentiGestioneView(APIView):
         utenti = User.objects.filter(is_staff=False, is_superuser=False).order_by("-date_joined", "email")
         return Response(UtenteGestioneSerializer(utenti, many=True).data)
 
+    def post(self, request):
+        serializer = CreaUtenteGestioneSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        utente = serializer.save()
+        return Response(UtenteGestioneSerializer(utente).data, status=status.HTTP_201_CREATED)
+
     def patch(self, request):
         serializer = StatoUtenteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -395,3 +403,19 @@ class UtentiGestioneView(APIView):
         utente.is_active = serializer.validated_data["attivo"]
         utente.save(update_fields=["is_active"])
         return Response(UtenteGestioneSerializer(utente).data)
+
+    def delete(self, request, utente_id):
+        utente = get_object_or_404(User, pk=utente_id, is_staff=False, is_superuser=False)
+        if utente.ordini.exists():
+            return Response(
+                {"detail": "Questo account ha ordini associati. Disattivalo per impedirne l'accesso e conservare lo storico."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        try:
+            utente.delete()
+        except ProtectedError:
+            return Response(
+                {"detail": "L'account è collegato a dati da conservare. Puoi disattivarlo invece di eliminarlo."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)

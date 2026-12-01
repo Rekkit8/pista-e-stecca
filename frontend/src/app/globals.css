@@ -208,6 +208,11 @@ legend { font-weight: 700; padding: 0 .4rem; }
 
 /* Tabelle e gestione */
 .tabella-scroll { overflow-x: auto; }
+.gestione-crea-utente { margin: 1rem 0 1.5rem; }
+.gestione-crea-utente h3 { margin-bottom: .8rem; }
+.azioni-utenti { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.btn-elimina { background: transparent; color: var(--rosso) !important; }
+.btn-elimina:hover { background: #fdecee; border-color: var(--rosso-scuro); color: var(--rosso-scuro) !important; }
 table { width: 100%; border-collapse: collapse; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); }
 th, td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--linea); vertical-align: middle; }
 th { background: var(--fondo); font-size: .9rem; }

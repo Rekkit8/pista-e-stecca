@@ -26,4 +26,5 @@ urlpatterns = [
     path("gestione/magazzino/", views.RiordinoGestioneListView.as_view()),
     path("gestione/riordini/<int:pk>/ricevuto/", views.RiordinoRicevutoView.as_view()),
     path("gestione/utenti/", views.UtentiGestioneView.as_view()),
+    path("gestione/utenti/<int:utente_id>/", views.UtentiGestioneView.as_view()),
 ]
