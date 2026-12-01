@@ -1,0 +1,17 @@
+# Credenziali e configurazione locale
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python / Django
+**/.venv/
+**/__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Next.js / Node
+frontend/node_modules/
+frontend/.next/
+
+# macOS
+.DS_Store

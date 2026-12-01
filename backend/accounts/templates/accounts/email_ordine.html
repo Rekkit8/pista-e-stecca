@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{{ titolo }}</title></head>
+<body style="margin:0;padding:0;background:#eef2f6;color:#15243a;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">{{ titolo }} · {{ ordine.numero }} · {{ sito }}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef2f6;padding:28px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce3eb;border-radius:16px;overflow:hidden;">
+        <tr><td style="background:#0f1b2d;padding:22px 30px;">
+          <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+            {% if con_logo %}<td style="padding-right:12px;vertical-align:middle"><img src="cid:logo" width="42" height="42" alt="" style="display:block;border:0;border-radius:8px"></td>{% endif %}
+            <td style="vertical-align:middle;color:#fff;font-size:20px;font-weight:800;letter-spacing:.3px">{{ sito }}</td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="height:4px;background:#d62839;font-size:0;line-height:0">&nbsp;</td></tr>
+        <tr><td style="padding:34px 30px 16px">
+          <p style="margin:0 0 8px;color:#d62839;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">{% if aggiornamento %}STATO ORDINE AGGIORNATO{% else %}CONFERMA D'ORDINE{% endif %}</p>
+          <h1 style="margin:0 0 14px;color:#0f1b2d;font-size:28px;line-height:1.2">{{ titolo }}</h1>
+          <p style="margin:0;color:#46566b;font-size:16px;line-height:1.6">Ciao {{ nome }}, {{ intro }}</p>
+        </td></tr>
+        <tr><td style="padding:10px 30px 22px">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f8fb;border:1px solid #e1e7ef;border-radius:12px">
+            <tr><td style="padding:16px 18px;border-bottom:1px solid #e1e7ef"><span style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.7px">Ordine</span><br><strong style="display:inline-block;margin-top:4px;color:#0f1b2d;font-size:18px">{{ ordine.numero }}</strong></td>
+              <td align="right" style="padding:16px 18px;border-bottom:1px solid #e1e7ef"><span style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.7px">Stato</span><br><strong style="display:inline-block;margin-top:4px;color:#0f1b2d;font-size:16px">{{ stato }}</strong></td></tr>
+            <tr><td colspan="2" style="padding:8px 18px 4px">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">
+                {% for riga in righe %}<tr><td style="padding:10px 0;border-bottom:1px solid #e1e7ef;color:#26364b;font-size:14px;line-height:1.45">{{ riga.nome }}<br><span style="color:#64748b">Quantità: {{ riga.quantita }} · € {{ riga.prezzo|floatformat:2 }} cad.</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid #e1e7ef;color:#26364b;font-size:14px;white-space:nowrap">€ {{ riga.subtotale|floatformat:2 }}</td></tr>{% endfor %}
+                <tr><td style="padding:12px 0 4px;color:#64748b;font-size:14px">Spedizione</td><td align="right" style="padding:12px 0 4px;color:#26364b;font-size:14px">{% if ordine.spese_spedizione %}€ {{ ordine.spese_spedizione|floatformat:2 }}{% else %}Gratis{% endif %}</td></tr>
+                <tr><td style="padding:12px 0 4px;color:#0f1b2d;font-size:16px;font-weight:700">Totale</td><td align="right" style="padding:12px 0 4px;color:#0f1b2d;font-size:18px;font-weight:800">€ {{ ordine.totale|floatformat:2 }}</td></tr>
+              </table>
+            </td></tr>
+          </table>
+        </td></tr>
+        {% if nota %}<tr><td style="padding:0 30px 18px"><div style="padding:14px 16px;border-left:4px solid #d62839;background:#fff6f5;border-radius:7px;color:#46566b;font-size:14px;line-height:1.55"><strong style="color:#0f1b2d">Nota del negozio</strong><br>{{ nota }}</div></td></tr>{% endif %}
+        <tr><td style="padding:0 30px 25px">
+          <p style="margin:0 0 16px;color:#46566b;font-size:14px;line-height:1.6"><strong>Pagamento:</strong> {{ metodo }}<br><strong>Consegna:</strong> {{ ordine.nome_spedizione }}<br>{{ ordine.indirizzo }}, {{ ordine.cap }} {{ ordine.citta }}</p>
+          <table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#d62839" style="border-radius:8px"><a href="{{ url_ordine }}" style="display:inline-block;padding:13px 22px;color:#fff;font-size:14px;font-weight:700;text-decoration:none">Segui il tuo ordine</a></td></tr></table>
+        </td></tr>
+        <tr><td style="background:#f6f8fb;border-top:1px solid #e1e7ef;padding:18px 30px;color:#64748b;font-size:12px;line-height:1.55">Hai ricevuto questa email perché è stato effettuato un ordine con il tuo account su {{ sito }}. Per qualsiasi dubbio, rispondi a questa email.</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

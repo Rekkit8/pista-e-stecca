@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ titolo }}</title>
+  <!-- I font web si caricano solo in alcuni programmi di posta (Apple Mail, iPhone);
+       gli altri, Gmail compreso, usano i font di riserva indicati in ogni font-family. -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @media only screen and (max-width: 600px) {
+      .contenitore { width: 100% !important; }
+      .padding { padding-left: 24px !important; padding-right: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#e8f1fb;" bgcolor="#e8f1fb">
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:#e8f1fb; font-size:1px; line-height:1px;">{{ titolo }} - {{ sito }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e8f1fb">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" class="contenitore" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:560px;">
+        <tr>
+          <td class="padding" bgcolor="#0b1f3a" style="background-color:#0b1f3a; padding:24px 40px; border-radius:14px 14px 0 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+              {% if con_logo %}<td valign="middle" style="padding-right:12px;"><img src="cid:logo" width="40" height="40" alt="" style="display:block; width:40px; height:40px; border:0;"></td>{% endif %}
+              <td valign="middle" style="font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif; font-size:26px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:#ffffff;">{{ sito }}</td>
+            </tr></table>
+          </td>
+        </tr>
+        <tr><td height="4" bgcolor="#ff4d2e" style="height:4px; line-height:4px; font-size:0; background-color:#ff4d2e;">&nbsp;</td></tr>
+        <tr>
+          <td class="padding" bgcolor="#ffffff" style="background-color:#ffffff; padding:40px 40px 36px; border-left:1px solid #cfdcec; border-right:1px solid #cfdcec;">
+            <h1 style="margin:0 0 20px; font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif; font-size:34px; line-height:1.1; font-weight:700; text-transform:uppercase; color:#0b1f3a;">{{ titolo }}</h1>
+            <p style="margin:0 0 14px; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#0b1f3a;">Ciao {{ nome }},</p>
+            <p style="margin:0 0 28px; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#0b1f3a;">{{ intro }}</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;"><tr>
+              <td align="center" bgcolor="#d93a1c" style="background-color:#d93a1c; border-radius:8px;">
+                <a href="{{ url }}" target="_blank" style="display:inline-block; padding:15px 32px; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:16px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">{{ pulsante }}</a>
+              </td>
+            </tr></table>
+            <p style="margin:0 0 6px; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:1.5; color:#53688a;">Il link è valido per {{ scadenza }} minuti.</p>
+            <p style="margin:0; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:1.5; color:#53688a;">Se il pulsante non funziona, copia questo indirizzo nel browser:<br>
+              <a href="{{ url }}" target="_blank" style="color:#53688a; word-break:break-all;">{{ url }}</a></p>
+          </td>
+        </tr>
+        <tr>
+          <td class="padding" bgcolor="#f4f8fd" style="background-color:#f4f8fd; padding:22px 40px; border:1px solid #cfdcec; border-radius:0 0 14px 14px;">
+            <p style="margin:0; font-family:Barlow,'Segoe UI',Helvetica,Arial,sans-serif; font-size:13px; line-height:1.5; color:#53688a;">{{ piede }}</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
